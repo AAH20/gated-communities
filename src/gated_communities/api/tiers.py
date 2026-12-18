@@ -60,11 +60,26 @@ async def create_tier(
     from datetime import datetime
     from uuid import uuid4
 
+    try:
+        level = TierLevel(tier_data.get("level", "bronze"))
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid tier level: {tier_data.get('level')}",
+        )
+    try:
+        tier_status = TierStatus(tier_data.get("status", "active"))
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid tier status: {tier_data.get('status')}",
+        )
+
     tier = Tier(
         id=uuid4(),
         name=tier_data.get("name", "New Tier"),
-        level=TierLevel(tier_data.get("level", "bronze")),
-        status=TierStatus(tier_data.get("status", "active")),
+        level=level,
+        status=tier_status,
         description=tier_data.get("description"),
         requirements=tier_data.get("requirements", {}),
         benefits=tier_data.get("benefits", []),

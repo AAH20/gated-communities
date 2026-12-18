@@ -54,6 +54,8 @@ class TestDatabaseSchema:
             "description",
             "tier",
             "status",
+            "is_private",
+            "capacity",
             "created_at",
             "updated_at",
         }
