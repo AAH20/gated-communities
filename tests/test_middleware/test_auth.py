@@ -49,6 +49,10 @@ def app():
     async def protected():
         return {"message": "secret data"}
 
+    @app.post("/protected")
+    async def protected_post(data: dict):
+        return {"message": "secret data", "received": data}
+
     @app.get("/login")
     async def login():
         return {"token": "test-token-12345"}

@@ -18,6 +18,7 @@ class CommunityCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     description: str = Field(..., min_length=1, max_length=2000)
     is_private: bool = False
+    capacity: int = Field(default=100, ge=1)
     tags: list[str] = Field(default_factory=list)
 
     @field_validator("name")
@@ -78,6 +79,7 @@ class CommunityResponse(BaseModel):
 class MemberCreate(BaseModel):
     """Schema for adding a member to a community."""
 
+    community_id: int = Field(..., gt=0)
     user_id: int = Field(..., gt=0)
     role: str = Field(default="member", pattern="^(member|moderator|admin)$")
 
@@ -128,6 +130,8 @@ class MemberResponse(BaseModel):
 class PostCreate(BaseModel):
     """Schema for creating a new post."""
 
+    community_id: int = Field(..., gt=0)
+    author_id: int = Field(..., gt=0)
     title: str = Field(..., min_length=1, max_length=300)
     content: str = Field(..., min_length=1, max_length=50_000)
     is_pinned: bool = False
@@ -169,6 +173,45 @@ class PostResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     comment_count: int = 0
+
+
+# ---------------------------------------------------------------------------
+# Tier
+# ---------------------------------------------------------------------------
+
+
+class TierCreate(BaseModel):
+    """Schema for creating a new membership tier."""
+
+    name: str = Field(..., min_length=1, max_length=50)
+    price: float = Field(..., ge=0)
+    features: list[str] = Field(default_factory=list)
+
+    @field_validator("price")
+    @classmethod
+    def price_non_negative(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("price must be non-negative")
+        return v
+
+
+class TierUpdate(BaseModel):
+    """Schema for updating an existing tier."""
+
+    name: str | None = Field(None, min_length=1, max_length=50)
+    price: float | None = Field(None, ge=0)
+    features: list[str] | None = None
+
+
+class TierResponse(BaseModel):
+    """Schema for tier response payloads."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    price: float
+    features: list[str]
 
 
 # ---------------------------------------------------------------------------

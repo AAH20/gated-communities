@@ -88,8 +88,8 @@ class TestInputValidation:
     def test_community_name_required(self, client):
         """Test that community name is required."""
         from gated_communities.auth import register_user, create_access_token
-        register_user("validationtest", "validation@example.com", "testpass123")
-        token = create_access_token("validationtest")
+        user = register_user("validationtest", "validation@example.com", "testpass123")
+        token = create_access_token(user["id"])
 
         resp = client.post(
             "/communities",
@@ -106,8 +106,8 @@ class TestInputValidation:
     def test_community_capacity_validation(self, client):
         """Test that community capacity is validated."""
         from gated_communities.auth import register_user, create_access_token
-        register_user("validationtest2", "validation2@example.com", "testpass123")
-        token = create_access_token("validationtest2")
+        user = register_user("validationtest2", "validation2@example.com", "testpass123")
+        token = create_access_token(user["id"])
 
         resp = client.post(
             "/communities",
@@ -164,8 +164,8 @@ class TestInputValidation:
     def test_password_change_validation(self, client):
         """Test that password change validates input."""
         from gated_communities.auth import register_user, create_access_token
-        register_user("pwdchange", "pwdchange@example.com", "testpass123")
-        token = create_access_token("pwdchange")
+        user = register_user("pwdchange", "pwdchange@example.com", "testpass123")
+        token = create_access_token(user["id"])
 
         # Try to change to a short password
         resp = client.post(

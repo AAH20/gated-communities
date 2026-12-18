@@ -76,6 +76,8 @@ class Community(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_private: Mapped[bool] = mapped_column(nullable=False, default=False)
+    capacity: Mapped[int] = mapped_column(nullable=False, default=100)
     tier: Mapped[CommunityTier] = mapped_column(
         Enum(CommunityTier, name="community_tier"),
         nullable=False,
